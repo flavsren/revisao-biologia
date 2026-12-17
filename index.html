@@ -1365,36 +1365,37 @@
       const imgDesc = document.getElementById("quiz-image-desc");
       const imgEl = document.getElementById("quiz-question-img");
       const imgMsg = document.getElementById("quiz-image-msg");
-      
+
       const imagensQuestoes = {
         "MOD • Q3": "imagens/mod-q3.png",
-        "MOD Q3": "imagens/mod-q3.png",
-        "Q8": "imagens/q8.png",
-        "Q14": "imagens/q14.png",
-        "Q20": "imagens/q20.png",
-        "Q21": "imagens/q21.png",
-        "Q23": "imagens/q23.png"
+        "MOD • Q8": "imagens/q8.png",
+        "MOD • Q14": "imagens/q14.png",
+        "MOD • Q20": "imagens/q20.png",
+        "MOD • Q21": "imagens/q21.png",
+        "MOD • Q23": "imagens/q23.png"
       };
-      
-      const textoQuestao = `${q.id || ""} ${q.code || ""} ${q.titulo || ""} ${q.pergunta || ""}`;
+
+      const textoQuestao = `${q.id || ""} ${q.code || ""} ${q.titulo || ""} ${q.question || ""} ${q.pergunta || ""}`;
       let caminhoImg = q.imageSrc || q.img || "";
-      
+      let chaveEncontrada = "";
+
       if (!caminhoImg) {
         for (const [chave, caminho] of Object.entries(imagensQuestoes)) {
           if (textoQuestao.includes(chave)) {
             caminhoImg = caminho;
+            chaveEncontrada = chave;
             break;
           }
         }
       }
-      
+
       if (q.imageHint || caminhoImg) {
         imgDesc.textContent = q.imageHint || "";
         imgPlaceholder.classList.remove("hidden");
-      
+
         if (imgEl && caminhoImg) {
           imgEl.src = caminhoImg;
-          imgEl.alt = "Imagem da questão MOD • Q3";
+          imgEl.alt = "Imagem da questão " + (chaveEncontrada || "");
           imgEl.classList.remove("hidden");
           if (imgMsg) imgMsg.classList.add("hidden");
         } else if (imgEl) {
