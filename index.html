@@ -211,12 +211,12 @@
 
         <!-- Placeholder / Imagem dinâmica da questão -->
         <div id="quiz-image-placeholder" class="hidden mb-6 rounded-xl border-2 border-dashed border-emerald-300 bg-emerald-50/60 p-5 text-center">
-          <img id="quiz-question-img" src="" alt="" class="hidden max-h-64 mx-auto rounded-lg border border-emerald-200 mb-3">
-          <p id="quiz-image-msg" class="text-sm font-semibold text-emerald-900">
-            📷 Espaço para imagem — insira manualmente a figura correspondente ao PDF (ex: <code class="px-1.5 py-0.5 rounded bg-white border border-emerald-200 text-xs text-emerald-800">&lt;img src="nome_da_imagem.png"&gt;</code>)
-          </p>
-          <p id="quiz-image-desc" class="text-xs text-slate-600 mt-2 leading-relaxed"></p>
-        </div>
+        <img id="quiz-question-img" src="" alt="" class="hidden max-h-64 mx-auto rounded-lg border border-emerald-200 mb-3">
+        <p id="quiz-image-msg" class="text-sm font-semibold text-emerald-900">
+          📷 Espaço para imagem — insira manualmente a figura correspondente ao PDF (ex: <code class="px-1.5 py-0.5 rounded bg-white border border-emerald-200 text-xs text-emerald-800">&lt;img src="nome_da_imagem.png"&gt;</code>)
+        </p>
+        <p id="quiz-image-desc" class="text-xs text-slate-600 mt-2 leading-relaxed"></p>
+      </div>
 
         <!-- Opções -->
         <div id="quiz-options" class="space-y-3 mb-6">
@@ -1365,22 +1365,31 @@
       const imgDesc = document.getElementById("quiz-image-desc");
       const imgEl = document.getElementById("quiz-question-img");
       const imgMsg = document.getElementById("quiz-image-msg");
-
-      // Mapa opcional por identificação da questão (ex.: "MOD Q3", "Q8", etc.)
+      
       const imagensQuestoes = {
+        "MOD • Q3": "imagens/mod-q3.png",
         "MOD Q3": "imagens/mod-q3.png"
       };
-
-      const chave = q.id || q.code || q.titulo || "";
-      const caminhoImg = q.imageSrc || q.img || imagensQuestoes[chave] || "";
-
+      
+      const textoQuestao = `${q.id || ""} ${q.code || ""} ${q.titulo || ""} ${q.pergunta || ""}`;
+      let caminhoImg = q.imageSrc || q.img || "";
+      
+      if (!caminhoImg) {
+        for (const [chave, caminho] of Object.entries(imagensQuestoes)) {
+          if (textoQuestao.includes(chave)) {
+            caminhoImg = caminho;
+            break;
+          }
+        }
+      }
+      
       if (q.imageHint || caminhoImg) {
         imgDesc.textContent = q.imageHint || "";
         imgPlaceholder.classList.remove("hidden");
-
+      
         if (imgEl && caminhoImg) {
           imgEl.src = caminhoImg;
-          imgEl.alt = "Imagem da questão " + chave;
+          imgEl.alt = "Imagem da questão MOD • Q3";
           imgEl.classList.remove("hidden");
           if (imgMsg) imgMsg.classList.add("hidden");
         } else if (imgEl) {
