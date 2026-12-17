@@ -209,9 +209,10 @@
           Pergunta
         </h3>
 
-        <!-- Placeholder de Imagem (quando a questão do PDF original exige figura) -->
+        <!-- Placeholder / Imagem dinâmica da questão -->
         <div id="quiz-image-placeholder" class="hidden mb-6 rounded-xl border-2 border-dashed border-emerald-300 bg-emerald-50/60 p-5 text-center">
-          <p class="text-sm font-semibold text-emerald-900">
+          <img id="quiz-question-img" src="" alt="" class="hidden max-h-64 mx-auto rounded-lg border border-emerald-200 mb-3">
+          <p id="quiz-image-msg" class="text-sm font-semibold text-emerald-900">
             📷 Espaço para imagem — insira manualmente a figura correspondente ao PDF (ex: <code class="px-1.5 py-0.5 rounded bg-white border border-emerald-200 text-xs text-emerald-800">&lt;img src="nome_da_imagem.png"&gt;</code>)
           </p>
           <p id="quiz-image-desc" class="text-xs text-slate-600 mt-2 leading-relaxed"></p>
@@ -1359,14 +1360,41 @@
       document.getElementById("quiz-progress-bar").style.width = `${((currentQuestionIndex) / total) * 100}%`;
       document.getElementById("quiz-question").textContent = q.question;
 
-      // Exibe o placeholder de imagem caso a questão original do PDF exija figura
+// Exibe a imagem da questão (se configurada) ou o placeholder de aviso
       const imgPlaceholder = document.getElementById("quiz-image-placeholder");
       const imgDesc = document.getElementById("quiz-image-desc");
-      if (q.imageHint) {
-        imgDesc.textContent = q.imageHint;
+      const imgEl = document.getElementById("quiz-question-img");
+      const imgMsg = document.getElementById("quiz-image-msg");
+
+      // Mapa opcional por identificação da questão (ex.: "MOD Q3", "Q8", etc.)
+      const imagensQuestoes = {
+        "MOD Q3": "imagens/mod-q3.png"
+      };
+
+      const chave = q.id || q.code || q.titulo || "";
+      const caminhoImg = q.imageSrc || q.img || imagensQuestoes[chave] || "";
+
+      if (q.imageHint || caminhoImg) {
+        imgDesc.textContent = q.imageHint || "";
         imgPlaceholder.classList.remove("hidden");
+
+        if (imgEl && caminhoImg) {
+          imgEl.src = caminhoImg;
+          imgEl.alt = "Imagem da questão " + chave;
+          imgEl.classList.remove("hidden");
+          if (imgMsg) imgMsg.classList.add("hidden");
+        } else if (imgEl) {
+          imgEl.src = "";
+          imgEl.classList.add("hidden");
+          if (imgMsg) imgMsg.classList.remove("hidden");
+        }
       } else {
         imgDesc.textContent = "";
+        if (imgEl) {
+          imgEl.src = "";
+          imgEl.classList.add("hidden");
+        }
+        if (imgMsg) imgMsg.classList.remove("hidden");
         imgPlaceholder.classList.add("hidden");
       }
 
